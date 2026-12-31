@@ -13,6 +13,7 @@
 - `document.convert.markup` keeps every column of CSV files that use semicolons or tabs, as Excel saves them in many countries. It used to drop part of the table.
 - Setup works from PowerShell 7 on Windows.
 - Finding faces and converting documents work on Windows when the folder has letters outside English, such as `C:\Users\José`.
+- New: `image.privacy.hide-text` covers emails, phone numbers, ID card numbers, bank card numbers and bank account numbers in a screenshot with solid black. See the [guide](docs/guides/hide-text.md).
 
 ## 0.2.0 (2026-12-29)
 
