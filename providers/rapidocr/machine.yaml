@@ -24,7 +24,7 @@ bindings:
   - document.ocr.searchable-pdf@1
   - image.privacy.hide-text@1
 
-version: 0.1.3
+version: 0.1.4
 status: experimental
 license: Apache-2.0
 maintainers: []
