@@ -188,6 +188,16 @@ class HideTextTests(unittest.TestCase):
         self.assertEqual(hide_text.find(text), [("emails", 11, len(text))])
         self.assertEqual(hide_text.find("on-2026-01-14\nsana.demo@example.com")[0][1], 14)
 
+    def test_a_card_with_a_phone_shaped_suffix(self):
+        number = "4000 0025 0000 3155"
+        self.assertEqual(hide_text.find(number), [("cards", 0, len(number))])
+        self.assertEqual(hide_text.find("09:00 2026-01-15"), [])
+        self.assertEqual(hide_text.find("09:002026-01-15"), [])
+        picture, private, _ = self.draw([("Card ", number)], ink="blue", canvas=(400, 400))
+        result, made = self.hide(picture, settings={**dict.fromkeys(ALL, False), "cards": True})
+        self.assertCovered(result, private)
+        self.assertEqual(made["props"]["hidden"], {**dict.fromkeys(ALL, 0), "cards": 1})
+
     def test_what_counts_as_private(self):
         private = {
             "emails": ["Email:sana.demo@example.com", "sana.demo @ example.com", "sana@exam\nple.com", "sana.demo@exa...",

@@ -8,7 +8,7 @@ import re
 import numpy as np
 from PIL import Image, ImageOps
 
-KINDS = ("emails", "bank_accounts", "id_numbers", "phones", "cards")     # in this order: a match is not looked at again as another kind
+KINDS = ("emails", "bank_accounts", "id_numbers", "phones", "cards")
 NAMES = {"emails": ("email", "emails"), "phones": ("phone number", "phone numbers"),
          "id_numbers": ("ID number", "ID numbers"), "cards": ("card number", "card numbers"),
          "bank_accounts": ("bank account number", "bank account numbers")}
@@ -74,13 +74,22 @@ def find(text):
     text = "".join(str(int(c)) if c.isdecimal() else c for c in text)       # full-width and Arabic digits too
     text = re.sub(r"(?<=\d)0(?=r(?:\b|[ +\d]))", "o", text)                 # "0300-1234567 or" is often read as "0r"
     text = re.sub(r"(?<=\d)[OoQlI|]+(?=[ -]?\d)", lambda m: m[0].translate(_LOOKALIKE), text)
+    # The minutes of a clock followed by a date can look like an international prefix.
+    text = re.sub(r"(?<=\d:)00(?=[ \n]*(?:19|20)\d\d-\d\d-\d\d\b)", "xx", text)
     found = []
     for kind in KINDS:
+        # Check both patterns on the complete number. A phone can be a suffix of a card.
+        if kind == "phones":
+            numbers = text
+        elif kind == "cards":
+            text = numbers
         for pattern in _PATTERNS[kind]:
             for match in pattern.finditer(text):
                 found.append((kind, *match.span()))
             text = pattern.sub(lambda m: re.sub(r"[^\n]", "\0", m[0]), text)
-    return found
+    cards = [(left, right) for kind, left, right in found if kind == "cards"]
+    return [(kind, start, end) for kind, start, end in found
+            if kind != "phones" or not any(left <= start and end <= right for left, right in cards)]
 
 
 class _Line:
